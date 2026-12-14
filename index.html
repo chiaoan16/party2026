@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>尾牙遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#9b1c1c;--deep:#5c0d0d;--gold:#f4c542;--gold2:#ffdf7e;--cream:#fff6e3;--ink:#2b0a0a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--cream);
+ background:radial-gradient(ellipse at 50% -10%,#c0302a 0%,var(--red) 35%,var(--deep) 100%) fixed;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.view{display:none;min-height:100vh;padding:clamp(16px,3vw,40px)}
+.view.on{display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{margin:0;font-size:clamp(24px,3.2vw,40px);font-weight:900;color:var(--gold)}
+.sp{flex:1}
+.btn{background:rgba(255,255,255,.12);color:var(--cream);padding:10px 18px;border-radius:999px;min-height:44px;font-weight:700;border:1px solid rgba(255,223,126,.35)}
+.btn:hover{background:rgba(255,255,255,.2)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);border:0;box-shadow:0 4px 0 #a07a14}
+.btn.gold:active{transform:translateY(2px);box-shadow:0 2px 0 #a07a14}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== 首頁 ===== -->
+<style>
+#home{align-items:center;justify-content:center;text-align:center;gap:clamp(20px,4vh,48px)}
+.hero h1{margin:0;font-size:clamp(44px,8vw,104px);font-weight:900;line-height:1.05;color:var(--gold);
+ text-shadow:0 4px 0 #7a1010,0 10px 30px rgba(0,0,0,.35)}
+.hero p{margin:10px 0 0;font-size:clamp(16px,2vw,22px);opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);width:min(1100px,100%)}
+.card{position:relative;background:linear-gradient(160deg,#fff8e8,#f7e2b5);color:var(--ink);border-radius:28px;
+ padding:clamp(24px,4vw,48px) 24px;text-align:center;box-shadow:0 10px 0 #b8892a,0 24px 50px rgba(0,0,0,.35);transition:transform .2s}
+.card:hover{transform:translateY(-6px) rotate(-.5deg)}
+.card .ic{width:clamp(80px,10vw,120px);height:clamp(80px,10vw,120px);margin:0 auto 14px}
+.card h3{margin:0;font-size:clamp(30px,4.4vw,58px);font-weight:900;line-height:1.1;color:var(--red)}
+.card p{margin:10px 0 0;font-size:clamp(15px,1.6vw,19px)}
+.card .tag{display:inline-block;margin-top:16px;background:var(--red);color:var(--gold2);padding:6px 16px;border-radius:999px;font-weight:700}
+.card.done::after{content:"已進行";position:absolute;top:16px;right:16px;background:#555;color:#fff;font-size:14px;padding:4px 12px;border-radius:999px}
+#gear{position:fixed;top:16px;right:16px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}}
+</style>
+<section id="home" class="view on">
+  <button id="gear" class="btn">⚙ 題目設定</button>
+  <div class="hero">
+    <h1>尾牙歡樂遊戲</h1>
+    <p>點選要先進行的遊戲</p>
+  </div>
+  <div class="cards">
+    <button class="card" data-game="intro" id="cardIntro">
+      <svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#9b1c1c"/><circle cx="50" cy="50" r="30" fill="#2b0a0a"/><circle cx="50" cy="50" r="9" fill="#f4c542"/><path d="M66 14 L84 10 L84 44" stroke="#f4c542" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="78" cy="46" r="8" fill="#f4c542"/></svg>
+      <h3>前奏殺手</h3>
+      <p>聽前奏，猜歌名</p>
+      <span class="tag">遊戲一</span>
+    </button>
+    <button class="card" data-game="lyric" id="cardLyric">
+      <svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="8" width="76" height="84" rx="10" fill="#9b1c1c"/><rect x="24" y="24" width="52" height="7" rx="3.5" fill="#f4c542"/><rect x="24" y="40" width="40" height="7" rx="3.5" fill="#fff6e3"/><rect x="24" y="56" width="48" height="7" rx="3.5" fill="#fff6e3"/><rect x="24" y="72" width="30" height="7" rx="3.5" fill="#fff6e3"/></svg>
+      <h3>一句歌詞定江山</h3>
+      <p>看歌詞，猜歌名</p>
+      <span class="tag">遊戲二</span>
+    </button>
+  </div>
+</section>
+
+<!-- ===== 題目選擇 ===== -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:28px}
+.tile{aspect-ratio:1/1;border-radius:22px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:var(--ink);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 7px 0 #a07a14;transition:transform .15s}
+.tile:hover{transform:translateY(-4px)}
+.tile b{font-size:clamp(44px,6vw,72px);font-weight:900;line-height:1}
+.tile span{font-size:17px;font-weight:700;margin-top:6px}
+.tile.used{background:rgba(255,255,255,.14);color:rgba(255,246,227,.6);box-shadow:none}
+.tile.used span::after{content:" ✓"}
+.empty{margin-top:40px;padding:32px;border:2px dashed rgba(255,223,126,.5);border-radius:20px;text-align:center;font-size:18px;line-height:1.8}
+</style>
+<section id="pick" class="view">
+  <div class="top">
+    <button class="btn" data-home>← 回首頁</button>
+    <h2 id="pickTitle"></h2>
+    <div class="sp"></div>
+    <button class="btn" id="rulesBtn">遊戲規則</button>
+    <button class="btn gold" id="shuffleBtn">🔀 打亂題目順序</button>
+    <button class="btn" id="resetUsed">重設已出題</button>
+  </div>
+  <div id="grid" class="grid"></div>
+</section>
+
+<!-- ===== 出題舞台 ===== -->
+<style>
+#stage{gap:20px}
+.stageBody{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center}
+.qbox{background:var(--cream);color:var(--ink);border-radius:32px;padding:clamp(24px,4vw,56px);min-height:52vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 12px 0 #b8892a,0 30px 60px rgba(0,0,0,.35)}
+.lyrics{font-size:clamp(30px,4.6vw,66px);font-weight:900;line-height:1.45}
+.lyrics div{opacity:0;animation:up .5s forwards}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.player{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
+.disc{width:clamp(150px,22vw,260px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#2b0a0a 0 3px,#3a1212 3px 6px);position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.disc::after{content:"?";position:absolute;inset:32%;border-radius:50%;background:var(--red);color:var(--gold2);display:grid;place-items:center;font-size:clamp(34px,5vw,60px);font-weight:900}
+.disc.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pctl .btn{background:var(--red);color:var(--gold2);font-size:20px;padding:12px 26px}
+.bar{width:min(520px,100%);height:10px;border-radius:5px;background:#e8d3a6;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+.msg{font-size:15px;color:#7a3a1a;min-height:1.4em}
+.fb{width:min(520px,100%);height:120px;position:relative;border-radius:12px;overflow:hidden;display:none}
+.fb iframe{position:absolute;left:0;bottom:0;width:100%;height:600px;border:0}
+.fb .mask{position:absolute;left:0;right:0;top:0;height:64px;background:var(--cream);z-index:2}
+.side{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ring{width:clamp(170px,18vw,240px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,7vw,92px);font-weight:900;color:var(--gold)}
+.ring.end .n{color:#fff;font-size:clamp(30px,3.4vw,44px)}
+.side .btn{width:100%;font-size:22px;padding:14px 24px}
+.reveal{min-height:110px;display:flex;align-items:center;justify-content:center}
+.ans{font-size:clamp(34px,5vw,70px);font-weight:900;color:var(--gold2);text-align:center;line-height:1.15;text-shadow:0 4px 0 #5c0d0d;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.ans small{display:block;font-size:.45em;color:var(--cream);font-weight:700;margin-bottom:4px}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.keys{font-size:14px;opacity:.7;text-align:center}
+@media(max-width:820px){.stageBody{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;justify-content:center}.side .btn{width:auto}}
+</style>
+<section id="stage" class="view">
+  <div class="top">
+    <button class="btn" id="backPick">← 題目列表</button>
+    <h2 id="stageTitle"></h2>
+    <div class="sp"></div>
+    <button class="btn" id="prevQ">上一題</button>
+    <button class="btn" id="nextQ">下一題</button>
+    <button class="btn" id="fsBtn">全螢幕</button>
+  </div>
+  <div class="stageBody">
+    <div class="qbox" id="qbox"></div>
+    <div class="side">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#f4c542" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+        <div class="n" id="tnum">15</div>
+      </div>
+      <button class="btn" id="timerBtn">▶ 開始倒數</button>
+      <button class="btn gold" id="revealBtn">🎉 開獎</button>
+    </div>
+  </div>
+  <div class="reveal" id="reveal"></div>
+  <div class="keys">快捷鍵：空白鍵 倒數／暫停　Enter 開獎　P 播放音樂　← → 換題</div>
+</section>
+
+<!-- ===== 規則 / 設定 視窗 ===== -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(20,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.panel{background:var(--cream);color:var(--ink);border-radius:24px;width:min(980px,100%);max-height:92vh;overflow:auto;padding:clamp(20px,3vw,36px)}
+.panel h3{margin:0 0 12px;color:var(--red);font-size:28px;font-weight:900}
+.panel h4{margin:20px 0 8px;font-size:19px;color:var(--red)}
+.panel p,.panel li{font-size:17px;line-height:1.7}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.prize{color:#d40000;font-weight:700}
+textarea{width:100%;min-height:220px;font:16px/1.6 inherit;font-family:inherit;padding:12px;border-radius:12px;border:2px solid #d8bf8a;background:#fff;color:var(--ink)}
+.hint{font-size:14px;color:#6b4a2a;margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.panel .btn{color:var(--ink);border-color:#d8bf8a;background:#f3e4c2}
+.panel .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.ok{color:#1d7a2e;font-weight:700}
+input[type=number]{width:90px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #d8bf8a}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+</style>
+<div class="modal" id="rules"><div class="panel">
+  <h3 id="rTitle"></h3>
+  <div class="cols">
+    <div>
+      <h4>① 遊戲方式（以桌為單位競賽）</h4>
+      <ul id="rList"></ul>
+      <h4>② 計分方式</h4>
+      <ul><li>由工作人員記錄每桌的正確答題數量</li><li>8 輪結束後總結統計</li></ul>
+    </div>
+    <div>
+      <h4>🏆 獎勵與懲罰制度</h4>
+      <p>✨ 最高分前三桌 —— 本次遊戲優勝！可獲得 <span class="prize">獎金紅包一包</span></p>
+      <ul><li>🥇 第一名｜<span class="prize">獎金 $1500</span></li><li>🥈 第二名｜<span class="prize">獎金 $1000</span></li><li>🥉 第三名｜<span class="prize">獎金 $500</span></li></ul>
+      <p>🔥 第一名可於輸的 6 桌裡，指定一桌進行懲罰 ——<br><span class="prize">懲罰：Short 杯／人！🍻</span></p>
+    </div>
+  </div>
+  <div class="row"><button class="btn gold" data-close>開始遊戲</button></div>
+</div></div>
+
+<div class="modal" id="lock"><div class="panel" style="width:min(420px,100%);text-align:center">
+  <h3>🔒 請輸入密碼</h3>
+  <p class="hint">題目設定含有答案，需輸入密碼才能進入</p>
+  <form id="lockForm"><input id="pw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;font-size:28px;text-align:center;letter-spacing:.3em;padding:10px;border-radius:12px;border:2px solid #d8bf8a">
+  <p id="pwErr" style="color:#c00;font-weight:700;min-height:1.5em;margin:10px 0"></p>
+  <div class="row" style="justify-content:center"><button class="btn gold" type="submit">確定</button><button class="btn" type="button" data-close>取消</button></div></form>
+</div></div>
+
+<div class="modal" id="settings"><div class="panel">
+  <h3>題目設定</h3>
+  <div class="cols">
+    <div>
+      <h4>🎵 前奏殺手｜歌曲</h4>
+      <p class="hint">已幫你列好 15 首歌名，只要在每行「|」後面貼上該檔案的分享連結（雲端對檔案按右鍵 → 共用 → 複製連結）。沒貼連結的歌不會出現。<br>檔案需設為「知道連結的任何人都能檢視」。</p>
+      <textarea id="tIntro" placeholder="周杰倫 - 晴天 | https://drive.google.com/file/d/xxxxxxxx/view?usp=sharing"></textarea>
+      <p class="hint"><b>建議做法：</b>把雲端「音樂」資料夾下載到電腦（解壓縮），再按下面按鈕選整個資料夾。檔名會自動當答案（例：七里香.mov → 七里香）；網頁重新整理後要重選一次。</p>
+      <div class="row" style="margin-top:6px"><label class="btn gold" for="localDir">📁 選擇整個音樂資料夾</label><label class="btn" for="localFiles">選擇多個檔案</label></div>
+      <input type="file" id="localDir" webkitdirectory multiple hidden>
+      <input type="file" id="localFiles" accept="audio/*,video/*,.mov,.mp4,.m4a,.mp3,.wav" multiple hidden>
+      <p class="hint" id="localInfo"></p>
+      <div class="row" style="margin-top:4px"><button class="btn gold" id="embedBtn" type="button">💾 產生「內含音樂」的網頁檔</button><button class="btn" id="clearSongs" type="button">清除已存音樂</button></div>
+      <p class="hint">產生後會下載一個新的網頁檔，以後直接開那個檔案，音樂都在裡面，不用再選資料夾，換電腦也能用。</p>
+    </div>
+    <div>
+      <h4>📝 一句歌詞定江山｜題目</h4>
+      <p class="hint">一行一題：<b>歌詞（用 / 分行）| 答案</b></p>
+      <textarea id="tLyric"></textarea>
+      <h4>⏱ 每題倒數秒數</h4>
+      <input type="number" id="secs" min="3" max="120">
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn gold" id="saveSet">儲存</button>
+    <button class="btn" data-close>關閉</button>
+    <button class="btn" id="restoreLyric">還原歌詞預設題目</button>
+    <span id="saved" class="ok"></span>
+  </div>
+</div></div>
+
+<video id="aud" preload="auto" playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;bottom:0"></video>
+
+<script>
+{
+const EMB_EL=document.getElementById("embedded"),EMB=EMB_EL?EMB_EL.textContent:null;if(EMB_EL)EMB_EL.remove();
+const PRISTINE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+const DEFAULT_LYRICS=[
+ ["你媽沒有告訴你/撞到人要說對不起","告五人 - 愛人錯過"],
+ ["誰都不要說抱歉/何來虧欠/我敢給就敢心碎",""],
+ ["我不知為何/瘋狂對你執著/我們之間的故事還不多","馬也 - 海嶼你"],
+ ["為妳翹課的那一天/花落的那一天/教室的那一間/我怎麼看不見","周杰倫 - 晴天"],
+ ["我們面前太多阻礙/你的手卻放不開/寧願沒出息/求我別離開","蔡依林 - 倒帶"],
+ ["誰說太陽會找到月亮/別人有的愛/我們不可能模仿","林俊傑 - 修煉愛情"],
+ ["再美的花朵/盛開過就凋落/再亮眼的星/一閃過就墜落","鄧紫棋 - 泡沫"],
+ ["最怕空氣/突然安靜/最怕朋友/突然的關心","五月天 - 突然好想你"],
+ ["常常想你說的話/是不是別有用心/明明很想相信/卻又忍不住懷疑","王心凌 - 愛你"],
+ ["這街上太擁擠/太多人有秘密","周杰倫 - 我不配"],
+ ["該配合你演出的我/演視而不見/別逼一個最愛你的人/即興表演","薛之謙 - 演員"],
+ ["毒藥是誰給/女巫的懲戒/我怎麼進退/故事的結尾","邱鋒澤／陳零九 - 天黑請閉眼"]
+];
+const RULES={
+ intro:["共進行 8 輪，每輪播放一首歌曲的前奏。","每桌仔細聆聽，並將猜測的正確歌名寫在白板上。","主持人倒計時結束後，每桌舉起白板公布答案。","每答對一題即可獲得 1 積分，答錯或未作答不計分。","8 輪結束後，依照獲得積分進行排名。"],
+ lyric:["共進行 8 輪，每輪公布一首歌曲的部分歌詞。","每桌根據歌詞內容，猜測正確歌名，並寫在白板上。","每題限時 15 秒。","主持人倒計時結束後，每桌舉起白板公布答案。","每答對一題即可獲得 1 積分，答錯或未作答不計分。","8 輪結束後，依照獲得積分進行排名。"]
+};
+const NAMES={intro:"前奏殺手",lyric:"一句歌詞定江山"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("weiya_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("weiya_"+k,JSON.stringify(v))}catch(e){}}};
+
+const DEFAULT_SONGS=["七里香","十年","小幸運","以後別做朋友","甲乙丙丁","告白氣球","沒有人像我一樣","青花瓷","愛人錯過","當","跳樓機","簡單愛","癡心絕對","APT","See You Again"].map(n=>n+" | ").join("\n");
+let cfg={intro:store.get("intro","").trim()?store.get("intro",""):DEFAULT_SONGS,lyric:store.get("lyric",DEFAULT_LYRICS.map(r=>r.join(" | ")).join("\n")),secs:store.get("secs",15)};
+let used=store.get("used",{intro:[],lyric:[]});
+let played=store.get("played",[]);
+let localSongs=[];
+let game="intro",idx=0;
+
+function driveId(u){const m=u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/);return m?m[1]:(/^[\w-]{20,}$/.test(u.trim())?u.trim():null)}
+const BUILTIN=["七里香","十年","小幸運","以後別做朋友","甲乙丙丁","告白氣球","沒有人像我一樣","青花瓷","愛人錯過","當","跳樓機","簡單愛","癡心絕對","APT","See You Again"];
+const USE_GH=/^https?:$/.test(location.protocol)&&!EMB;
+const ghSongs=BUILTIN.map((a,i)=>{const n=String(i+1).padStart(2,"0")+".mov";return{ans:a,name:n,url:"music/"+n,remote:true}});
+function songs(){
+  if(USE_GH)return ghSongs;
+  const list=[];
+  cfg.intro.split("\n").forEach(l=>{const p=l.split("|");if(p.length<2)return;const id=driveId(p.slice(1).join("|").trim());if(id)list.push({ans:p[0].trim(),id})});
+  return list.concat(localSongs);
+}
+function lyrics(){
+  return cfg.lyric.split("\n").map(l=>{const p=l.split("|");if(!p[0].trim())return null;return{lines:p[0].split("/").map(s=>s.trim()).filter(Boolean),ans:(p[1]||"").trim()}}).filter(Boolean);
+}
+let order=store.get("order",{intro:[],lyric:[]});
+function getOrder(n){let o=order[game]||[];if(o.length!==n||new Set(o).size!==n||o.some(i=>i>=n))o=[...Array(n).keys()];return o}
+const items=()=>{const l=game==="intro"?songs():lyrics();return getOrder(l.length).map(i=>l[i])};
+function shuffleQ(){const n=(game==="intro"?songs():lyrics()).length;if(n<2)return;const o=[...Array(n).keys()];
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  order[game]=o;store.set("order",order);used[game]=[];store.set("used",used);renderGrid();
+  const g=$("grid");g.style.opacity=0;setTimeout(()=>{g.style.transition="opacity .4s";g.style.opacity=1},50)}
+
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));window.scrollTo(0,0)}
+function markHome(){$("cardIntro").classList.toggle("done",played.includes("intro"));$("cardLyric").classList.toggle("done",played.includes("lyric"))}
+
+function openGame(g){
+  game=g;if(!played.includes(g)){played.push(g);store.set("played",played)}
+  $("pickTitle").textContent=NAMES[g];renderGrid();show("pick");openRules();
+}
+function renderGrid(){
+  const list=items();
+  if(!list.length){
+    $("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">${game==="intro"?"還沒有設定歌曲。<br>請點右上角回首頁的「⚙ 題目設定」，貼上雲端音樂連結或選擇電腦裡的音樂檔。":"還沒有歌詞題目，請到「⚙ 題目設定」新增。"}</div>`;return}
+  $("grid").innerHTML=list.map((_,i)=>`<button class="tile${used[game].includes(i)?" used":""}" data-i="${i}"><b>${i+1}</b><span>第 ${i+1} ${game==="intro"?"首":"題"}</span></button>`).join("");
+}
+function openRules(){$("rTitle").textContent=NAMES[game]+"｜遊戲說明";$("rList").innerHTML=RULES[game].map(r=>`<li>${esc(r.replace("15",cfg.secs))}</li>`).join("");$("rules").classList.add("on")}
+
+/* ---- 計時器 ---- */
+let left=0,tick=null,running=false;
+function drawT(){const t=cfg.secs;$("tnum").textContent=left>0?left:"時間到！";$("ring").classList.toggle("end",left<=0);$("arc").style.strokeDashoffset=276.5*(1-left/t);$("arc").style.stroke=left<=5?"#ff6b5b":"#f4c542";$("timerBtn").textContent=running?"⏸ 暫停":(left<cfg.secs&&left>0?"▶ 繼續":left<=0?"↺ 重新倒數":"▶ 開始倒數")}
+function resetT(){clearInterval(tick);running=false;left=cfg.secs;drawT()}
+function toggleT(){
+  if(left<=0)left=cfg.secs;
+  if(running){clearInterval(tick);running=false}
+  else{running=true;tick=setInterval(()=>{left--;if(left<=3&&left>0)beep(660,.12);if(left<=0){clearInterval(tick);running=false;beep(330,.7)}drawT()},1000)}
+  drawT();
+}
+let actx;function beep(f,d){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="square";g.gain.value=.12;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
+
+/* ---- 出題 ---- */
+const aud=$("aud");
+let wa=null,qTok=0,slowT;
+const AC=()=>{actx=actx||new(window.AudioContext||window.webkitAudioContext)();try{actx.resume()}catch(e){}return actx};
+const msg=h=>{if($("pmsg"))$("pmsg").innerHTML=h};
+function uiPlaying(){$("disc")?.classList.add("spin");if($("playBtn"))$("playBtn").textContent="⏸ 暫停";msg("")}
+function uiPaused(){$("disc")?.classList.remove("spin");if($("playBtn"))$("playBtn").textContent="▶ 播放前奏"}
+function setProg(r){if($("prog"))$("prog").style.width=Math.min(100,r*100)+"%"}
+function waStop(){if(!wa)return;if(wa.src){try{wa.src.onended=null;wa.src.stop()}catch(e){}wa.off+=actx.currentTime-wa.start;wa.src=null}wa.playing=false;cancelAnimationFrame(wa.raf);uiPaused()}
+function waPlay(){const c=AC();if(wa.off>=wa.buf.duration-.05)wa.off=0;const s=c.createBufferSource();s.buffer=wa.buf;s.connect(c.destination);s.start(0,wa.off);
+  wa.src=s;wa.start=c.currentTime;wa.playing=true;s.onended=()=>{if(wa&&wa.src===s){wa.src=null;wa.playing=false;wa.off=wa.buf.duration;setProg(1);uiPaused()}};uiPlaying();waTick()}
+function waTick(){if(!wa||!wa.playing)return;setProg((wa.off+actx.currentTime-wa.start)/wa.buf.duration);wa.raf=requestAnimationFrame(waTick)}
+function stopAll(){aud.pause();if(wa)waStop();wa=null}
+async function toWA(q,play){
+  if(!q||!q.file||q.decoding)return;const tok=qTok;q.decoding=true;msg("改用備用方式讀取音樂中…");
+  try{const ab=await q.file.arrayBuffer();const buf=await AC().decodeAudioData(ab);
+    if(tok!==qTok)return;aud.removeAttribute("src");wa={buf,off:0,playing:false};msg("準備好了，按「播放前奏」或 P 鍵");if(play||q.wantPlay){q.wantPlay=false;waPlay()}
+  }catch(e){if(tok===qTok)msg("這個檔案的音訊格式瀏覽器無法讀取。<br>請把檔案傳給我轉成 mp3。")}
+  finally{q.decoding=false}
+}
+function curSong(){return game==="intro"?items()[idx]:null}
+function openQ(i){
+  const list=items();if(!list.length)return;idx=(i+list.length)%list.length;qTok++;
+  if(!used[game].includes(idx)){used[game].push(idx);store.set("used",used)}
+  stopAll();aud.removeAttribute("src");clearTimeout(slowT);
+  $("stageTitle").textContent=`${NAMES[game]}｜第 ${idx+1} ${game==="intro"?"首":"題"}`;
+  $("reveal").innerHTML="";resetT();
+  const q=list[idx];
+  if(game==="lyric"){
+    $("qbox").innerHTML=`<div class="lyrics">${q.lines.map((l,k)=>`<div style="animation-delay:${k*.25}s">${esc(l)}</div>`).join("")}</div>`;
+  }else{
+    $("qbox").innerHTML=`<div class="player"><div class="disc" id="disc"></div>
+      <div class="pctl"><button class="btn" id="playBtn">▶ 播放前奏</button><button class="btn" id="replayBtn">⟲ 從頭播放</button></div>
+      <div class="bar"><i id="prog"></i></div><div class="msg" id="pmsg"></div></div>`;
+    $("playBtn").onclick=playPause;
+    $("replayBtn").onclick=()=>{if(wa){waStop();wa.off=0;waPlay()}else{try{aud.currentTime=0}catch(e){}if(aud.paused)playPause()}};
+    msg("音樂讀取中…");
+    const startLocal=()=>{if(/\.mov$/i.test(q.name)||!aud.canPlayType(q.file.type||"x/x"))toWA(q,false);else aud.src=q.url};
+    if(q.remote&&!q.file){
+      const tok=qTok;msg("音樂讀取中…");
+      fetch(q.url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{q.file=b;if(tok===qTok)startLocal()})
+        .catch(()=>{if(tok===qTok)msg(`找不到音樂檔「${q.url}」<br>請確認 GitHub 的 music 資料夾裡有這個檔案`)});
+    }else if(q.file){startLocal()}else{
+      aud.src=`https://drive.google.com/uc?export=download&id=${q.id}`;
+      slowT=setTimeout(()=>{if(aud.readyState<3)msg("雲端檔案無法邊下載邊播放。<br>建議改用「⚙ 題目設定 → 📁 選擇整個音樂資料夾」。")},15000);
+    }
+  }
+  show("stage");
+}
+function playPause(){
+  if(game!=="intro"||!$("playBtn"))return;
+  const q=curSong();
+  if(wa){wa.playing?waStop():waPlay();return}
+  if(q&&q.remote&&!q.file){msg("音樂讀取中，好了會自動播放…");q.wantPlay=true;return}
+  if(q&&q.decoding){msg("音樂讀取中，好了會自動播放…");q.wantPlay=true;return}
+  if(!aud.getAttribute("src")){if(q&&q.file)toWA(q,true);return}
+  if(aud.paused){
+    AC();
+    aud.play().catch(err=>{if(!err||err.name==="AbortError")return;if(q&&q.file)toWA(q,true);else msg("無法播放雲端檔案，建議改用「📁 選擇整個音樂資料夾」。")});
+  }else aud.pause();
+}
+aud.addEventListener("canplay",()=>{clearTimeout(slowT);msg("準備好了，按「播放前奏」或 P 鍵")});
+aud.addEventListener("play",uiPlaying);
+aud.addEventListener("pause",uiPaused);
+aud.addEventListener("timeupdate",()=>{if(aud.duration)setProg(aud.currentTime/aud.duration)});
+aud.addEventListener("error",()=>{
+  if(game!=="intro"||!aud.getAttribute("src"))return;clearTimeout(slowT);
+  const q=curSong();
+  if(q&&q.file)toWA(q,false);else msg("雲端檔案無法直接播放（未開放共用或格式不支援）。<br>建議改用「⚙ 題目設定 → 📁 選擇整個音樂資料夾」。");
+});
+function reveal(){
+  const q=items()[idx];if(!q)return;
+  $("reveal").innerHTML=`<div class="ans"><small>正確答案</small>${esc(q.ans||"（尚未設定答案）")}</div>`;
+  beep(880,.15);setTimeout(()=>beep(1175,.3),160);
+}
+
+/* ---- 設定 ---- */
+function openSettings(){$("tIntro").value=cfg.intro;$("tLyric").value=cfg.lyric;$("secs").value=cfg.secs;$("saved").textContent="";$("settings").classList.add("on")}
+$("saveSet").onclick=()=>{cfg.intro=$("tIntro").value;cfg.lyric=$("tLyric").value;cfg.secs=Math.max(3,Math.min(120,+$("secs").value||15));
+  store.set("intro",cfg.intro);store.set("lyric",cfg.lyric);store.set("secs",cfg.secs);
+  $("saved").textContent=`已儲存：歌曲 ${songs().length} 首、歌詞 ${lyrics().length} 題`;renderGrid()};
+$("restoreLyric").onclick=()=>{$("tLyric").value=DEFAULT_LYRICS.map(r=>r.join(" | ")).join("\n")};
+const AUDIO_EXT=/\.(mov|mp4|m4a|mp3|wav|aac|ogg|webm)$/i;
+const mkSong=(name,blob)=>({ans:name.replace(/\.[^.]+$/,""),name,file:blob,url:URL.createObjectURL(blob)});
+function setLocal(arr,info){localSongs.forEach(s=>URL.revokeObjectURL(s.url));localSongs=arr;$("localInfo").textContent=info;renderGrid()}
+/* IndexedDB：記住選過的音樂 */
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("weiya",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbSet(v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,"songs");t.oncomplete=res;t.onerror=()=>rej(t.error)});return true}catch(e){return false}}
+async function idbGet(){try{const d=await idb();return await new Promise((res,rej)=>{const r=d.transaction("kv").objectStore("kv").get("songs");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+$("localDir").onchange=$("localFiles").onchange=async e=>{
+  const fs=[...e.target.files].filter(f=>AUDIO_EXT.test(f.name)&&!f.name.startsWith(".")).sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));
+  if(!fs.length)return;
+  setLocal(fs.map(f=>mkSong(f.name,f)),`已載入 ${fs.length} 首，儲存中…`);
+  const recs=[];for(const f of fs)recs.push({name:f.name,type:f.type,buf:await f.arrayBuffer()});
+  const ok=await idbSet(recs);
+  $("localInfo").textContent=ok?`已載入並記住 ${fs.length} 首，下次開網頁會自動載入`:`已載入 ${fs.length} 首（這個瀏覽器無法記住，建議按下方「產生內含音樂的網頁檔」）`;
+};
+$("clearSongs").onclick=async()=>{await idbSet([]);setLocal([],"已清除已存的音樂")};
+/* 產生內含音樂的網頁檔 */
+const b64=buf=>{const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+$("embedBtn").onclick=async()=>{
+  if(!localSongs.length){$("localInfo").textContent="請先按「📁 選擇整個音樂資料夾」選好音樂";return}
+  $("localInfo").textContent="打包中…";
+  const data=[];for(const s of localSongs)data.push({name:s.name,type:s.file.type||"",b64:b64(await s.file.arrayBuffer())});
+  const tag='<script id="embedded" type="application/json">'+JSON.stringify(data).replace(/</g,"\\u003c")+"<\/script>\n";
+  const html=PRISTINE.replace("<body>",()=>"<body>\n"+tag);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download="尾牙遊戲 (含音樂).html";
+  document.body.appendChild(a);a.click();a.remove();
+  $("localInfo").textContent=`已下載「尾牙遊戲 (含音樂).html」（${localSongs.length} 首），以後開這個檔案就好`;
+};
+/* 開網頁時載入音樂：先看檔案內建，再看瀏覽器記住的 */
+(async()=>{
+  if(USE_GH){$("localInfo").textContent=`目前使用 GitHub 上 music 資料夾的 ${ghSongs.length} 首音樂（01.mov～15.mov）`;renderGrid();return}
+  if(EMB){try{const d=JSON.parse(EMB);
+    setLocal(d.map(r=>{const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return mkSong(r.name,new Blob([u],{type:r.type}))}),`這個網頁檔已內建 ${d.length} 首音樂`);return}catch(e){}}
+  const recs=await idbGet();
+  if(recs&&recs.length)setLocal(recs.map(r=>mkSong(r.name,new Blob([r.buf],{type:r.type}))),`已自動載入上次選的 ${recs.length} 首音樂`);
+})();
+
+/* ---- 事件 ---- */
+document.querySelectorAll(".card").forEach(c=>c.onclick=()=>openGame(c.dataset.game));
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopAll();markHome();show("home")});
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("on"));
+const pwHash=t=>{let x=5381;for(const c of t)x=(Math.imul(x,33)^c.charCodeAt(0))>>>0;return x};
+$("gear").onclick=()=>{$("pw").value="";$("pwErr").textContent="";$("lock").classList.add("on");setTimeout(()=>$("pw").focus(),50)};
+$("lockForm").onsubmit=e=>{e.preventDefault();
+  if(pwHash("weiya:"+$("pw").value)===659860027){$("lock").classList.remove("on");openSettings()}
+  else{$("pwErr").textContent="密碼錯誤";$("pw").value="";$("pw").focus()}};
+$("rulesBtn").onclick=openRules;
+$("shuffleBtn").onclick=shuffleQ;
+$("resetUsed").onclick=()=>{used[game]=[];store.set("used",used);renderGrid()};
+$("grid").onclick=e=>{const t=e.target.closest(".tile");if(t)openQ(+t.dataset.i)};
+$("backPick").onclick=()=>{stopAll();resetT();renderGrid();show("pick")};
+$("prevQ").onclick=()=>openQ(idx-1);$("nextQ").onclick=()=>openQ(idx+1);
+$("timerBtn").onclick=toggleT;$("revealBtn").onclick=reveal;
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{
+  if(!$("stage").classList.contains("on")||document.querySelector(".modal.on")||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code==="Space"){e.preventDefault();toggleT()}
+  else if(e.key==="Enter"){e.preventDefault();reveal()}
+  else if(e.key==="p"||e.key==="P")playPause();
+  else if(e.key==="ArrowRight")openQ(idx+1);
+  else if(e.key==="ArrowLeft")openQ(idx-1);
+  else if(e.key==="Escape")$("backPick").click();
+});
+markHome();
+}
+</script>
+</body>
+</html>
