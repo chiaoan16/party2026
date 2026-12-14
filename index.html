@@ -267,7 +267,7 @@ let game="intro",idx=0;
 function driveId(u){const m=u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/);return m?m[1]:(/^[\w-]{20,}$/.test(u.trim())?u.trim():null)}
 const BUILTIN=["七里香","十年","小幸運","以後別做朋友","甲乙丙丁","告白氣球","沒有人像我一樣","青花瓷","愛人錯過","當","跳樓機","簡單愛","癡心絕對","APT","See You Again"];
 const USE_GH=/^https?:$/.test(location.protocol)&&!EMB;
-const ghSongs=BUILTIN.map((a,i)=>{const n=String(i+1).padStart(2,"0")+".mov";return{ans:a,name:n,url:"music/"+n,remote:true}});
+const ghSongs=BUILTIN.map(a=>({ans:a,name:a+".mov",url:"music/"+encodeURIComponent(a+".mov"),remote:true}));
 function songs(){
   if(USE_GH)return ghSongs;
   const list=[];
@@ -353,7 +353,7 @@ function openQ(i){
     if(q.remote&&!q.file){
       const tok=qTok;msg("音樂讀取中…");
       fetch(q.url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{q.file=b;if(tok===qTok)startLocal()})
-        .catch(()=>{if(tok===qTok)msg(`找不到音樂檔「${q.url}」<br>請確認 GitHub 的 music 資料夾裡有這個檔案`)});
+        .catch(()=>{q.failed=true;if(tok===qTok)msg(`找不到音樂檔「music/${esc(q.name)}」<br>請確認 GitHub 的 music 資料夾裡有這個檔名`)});
     }else if(q.file){startLocal()}else{
       aud.src=`https://drive.google.com/uc?export=download&id=${q.id}`;
       slowT=setTimeout(()=>{if(aud.readyState<3)msg("雲端檔案無法邊下載邊播放。<br>建議改用「⚙ 題目設定 → 📁 選擇整個音樂資料夾」。")},15000);
@@ -365,6 +365,7 @@ function playPause(){
   if(game!=="intro"||!$("playBtn"))return;
   const q=curSong();
   if(wa){wa.playing?waStop():waPlay();return}
+  if(q&&q.failed){msg(`找不到音樂檔「music/${esc(q.name)}」<br>請確認 GitHub 的 music 資料夾裡有這個檔名`);return}
   if(q&&q.remote&&!q.file){msg("音樂讀取中，好了會自動播放…");q.wantPlay=true;return}
   if(q&&q.decoding){msg("音樂讀取中，好了會自動播放…");q.wantPlay=true;return}
   if(!aud.getAttribute("src")){if(q&&q.file)toWA(q,true);return}
@@ -424,7 +425,7 @@ $("embedBtn").onclick=async()=>{
 };
 /* 開網頁時載入音樂：先看檔案內建，再看瀏覽器記住的 */
 (async()=>{
-  if(USE_GH){$("localInfo").textContent=`目前使用 GitHub 上 music 資料夾的 ${ghSongs.length} 首音樂（01.mov～15.mov）`;renderGrid();return}
+  if(USE_GH){$("localInfo").textContent=`目前使用 GitHub 上 music 資料夾的 ${ghSongs.length} 首音樂`;renderGrid();return}
   if(EMB){try{const d=JSON.parse(EMB);
     setLocal(d.map(r=>{const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return mkSong(r.name,new Blob([u],{type:r.type}))}),`這個網頁檔已內建 ${d.length} 首音樂`);return}catch(e){}}
   const recs=await idbGet();
